@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>A320 Family — Sim Dispatch Reference</title>
+<style>
+  :root{
+    --bg:#0f1720; --card:#0b1220; --accent:#1f7a8c; --muted:#9aa7b2; --glass: rgba(255,255,255,0.03);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#071021 0%, #06111a 100%); color:#e6f2f5}
+  .app{display:grid; grid-template-columns:280px 1fr; min-height:100vh; gap:20px; padding:20px;}
+  @media (max-width:880px){ .app{grid-template-columns:1fr; padding:12px} .sidebar{order:2} .content{order:1} }
+  .sidebar{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px; padding:18px; min-height:120px}
+  .logo{font-weight:700; font-size:18px; letter-spacing:0.4px; margin-bottom:12px; color:var(--accent)}
+  .nav{display:flex; flex-direction:column; gap:8px}
+  .nav button{background:transparent; border:none; text-align:left; padding:10px 12px; border-radius:8px; color:var(--muted); cursor:pointer; font-size:14px}
+  .nav button.active, .nav button:hover{background:var(--glass); color:#e6f2f5}
+  .search{display:flex; gap:8px; margin-top:12px}
+  .search input{flex:1; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit}
+  .content{padding:18px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005))}
+  header.page-head{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px}
+  header.page-head h1{margin:0; font-size:18px}
+  .page{display:none}
+  .page.active{display:block}
+  article{line-height:1.45; color:#d9eef2}
+  .card{background:rgba(255,255,255,0.02); padding:12px; border-radius:10px; margin:10px 0}
+  pre.code{background:#04121a; padding:12px; border-radius:8px; overflow:auto; font-family:var(--mono); color:#ccebf0; font-size:13px}
+  table{width:100%; border-collapse:collapse; margin:8px 0}
+  td,th{padding:6px 8px; text-align:left; border-bottom:1px solid rgba(255,255,255,0.03); color:var(--muted)}
+  .diagram{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+  .compass-svg{width:220px; height:220px; background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent); border-radius:50%; display:flex; align-items:center; justify-content:center}
+  .ascii{white-space:pre; font-family:var(--mono); color:#bfecef; background:rgba(0,0,0,0.12); padding:8px; border-radius:6px}
+  .controls{display:flex; gap:8px; align-items:center}
+  button.primary{background:var(--accent); border:none; color:#081217; padding:8px 12px; border-radius:8px; cursor:pointer}
+  .muted{color:var(--muted); font-size:13px}
+  footer{margin-top:18px; color:var(--muted); font-size:13px}
+  .small{font-size:13px; color:var(--muted)}
+  
+  /* Calculator Styles */
+  .calculator-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0}
+  @media (max-width:600px){ .calculator-grid{grid-template-columns:1fr} }
+  .calc-input-group{margin:12px 0}
+  .calc-input-group label{display:block; margin-bottom:6px; color:var(--muted); font-size:14px}
+  .calc-input-group input{width:100%; padding:8px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.05); color:inherit; font-family:var(--mono)}
+  .calc-result{background:var(--accent); color:#081217; padding:12px; border-radius:8px; margin:8px 0; font-family:var(--mono); font-weight:600}
+  .calc-section{margin:20px 0}
+  .calc-section h3{margin:0 0 12px 0; color:var(--accent); font-size:16px}
+  .calc-note{font-size:12px; color:var(--muted); margin-top:8px; font-style:italic}
+  
+  /* printable */
+  @media print{
+    body{background:white; color:black}
+    .sidebar, .controls {display:none}
+    .content{padding:0}
+    .page{display:block}
+    pre.code{color:black; background:#f3f3f3}
+    .calculator-grid{grid-template-columns:1fr}
+    .calc-input-group input{border:1px solid #ccc; background:white}
+  }
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="A320 Sim Dispatch Reference">
+  <aside class="sidebar" aria-label="Navigation">
+    <div class="logo">A320 Sim Dispatch — Quick Reference</div>
+    <div class="nav" id="nav">
+      <button data-page="overview" class="active">Overview</button>
+      <button data-page="calculator">Flight Calculator</button>
+      <button data-page="directions">Directions & Compass</button>
+      <button data-page="cost-index">Cost Index (CI)</button>
+      <button data-page="cruise-alt">Cruise Altitude</button>
+      <button data-page="fuel">Fuel Calculation</button>
+      <button data-page="weights">Weights (ZFW/TOW/LW)</button>
+      <button data-page="v-speeds">V-Speeds</button>
+      <button data-page="flex">Flex Temp</button>
+      <button data-page="workflow">Dispatch Workflow</button>
+      <button data-page="code-ref">Code-Style Reference</button>
+      <button data-page="print">Printable</button>
+    </div>
+
+    <div style="margin-top:14px" class="small">Quick: select a page. You can print the active page (Print button on top).</div>
+  </aside>
+
+  <main class="content" id="content">
+    <header class="page-head">
+      <h1 id="title">Overview</h1>
+      <div class="controls">
+        <button class="primary" id="printBtn" title="Print page">Print</button>
+        <button id="copyBtn" title="Copy page text">Copy</button>
+      </div>
+    </header>
+
+    <!-- Overview -->
+    <section id="overview" class="page active" role="region" aria-label="Overview">
+      <article>
+        <h2>What this reference contains</h2>
+        <p class="muted">Sim-safe formulas and quick rules for Aerofly FS Global using the A319/A320/A321 family — Cost Index, Cruise altitude, Fuel, Weights, V-speeds, Flex temp, directions and workflow. Copy the code-style blocks for quick calculation.</p>
+
+        <div class="card">
+          <strong>How to use</strong>
+          <ol>
+            <li>Choose departure and arrival airports and find distance (NM).</li>
+            <li>Use the <strong>Flight Calculator</strong> page to compute all values automatically.</li>
+            <li>Open pages in order: <em>Cost Index → Cruise Alt → Fuel → Weights → V-speeds → Flex → Workflow</em>.</li>
+            <li>Enter final values into the MCDU: INIT A → F-PLN → PERF pages.</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <!-- NEW: Flight Calculator -->
+    <section id="calculator" class="page" role="region" aria-label="Flight Calculator">
+      <article>
+        <h2>Flight Planning Calculator</h2>
+        <p class="muted">Enter your flight details below to automatically calculate all dispatch parameters.</p>
+
+        <div class="calculator-grid">
+          <div>
+            <div class="card">
+              <h3>Flight Inputs</h3>
+              
+              <div class="calc-input-group">
+                <label for="distance">Distance (NM):</label>
+                <input type="number" id="distance" placeholder="e.g., 500" min="50" max="3000">
+              </div>
+
+              <div class="calc-input-group">
+                <label for="heading">Heading (°):</label>
+                <input type="number" id="heading" placeholder="0-360" min="0" max="360">
+                <div class="calc-note">For east/westbound determination</div>
+              </div>
+
+              <div class="calc-input-group">
+                <label for="passengers">Passengers:</label>
+                <input type="number" id="passengers" placeholder="e.g., 150" min="0" max="200">
+              </div>
+
+              <div class="calc-input-group">
+                <label for="cargo">Cargo (kg):</label>
+                <input type="number" id="cargo" placeholder="e.g., 5000" min="0" max="20000">
+              </div>
+
+              <button class="primary" onclick="calculateAll()" style="width:100%; margin-top:12px">Calculate All Values</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <h3>Calculated Results</h3>
+              
+              <div class="calc-section">
+                <h4>Cost Index & Altitude</h4>
+                <div class="calc-result" id="result-ci">-</div>
+                <div class="calc-result" id="result-altitude">-</div>
+                <div class="calc-result" id="result-direction">-</div>
+              </div>
+
+              <div class="calc-section">
+                <h4>Fuel</h4>
+                <div class="calc-result" id="result-fuel">-</div>
+              </div>
+
+              <div class="calc-section">
+                <h4>Weights</h4>
+                <div class="calc-result" id="result-weights">-</div>
+              </div>
+
+              <div class="calc-section">
+                <h4>V-Speeds</h4>
+                <div class="calc-result" id="result-vspeeds">-</div>
+              </div>
+
+              <div class="calc-section">
+                <h4>Flex Temp</h4>
+                <div class="calc-result" id="result-flex">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Quick Reference</h3>
+          <table>
+            <tr><th>Parameter</th><th>Formula</th></tr>
+            <tr><td>Cost Index</td><td>Distance ÷ 20 (min 10, max 80)</td></tr>
+            <tr><td>Cruise Altitude</td><td>Distance × 30 ft</td></tr>
+            <tr><td>Trip Fuel</td><td>Distance × 2.5 kg</td></tr>
+            <tr><td>Total Fuel</td><td>Trip Fuel + 2000 kg</td></tr>
+            <tr><td>V-Speeds</td><td>Based on TOW</td></tr>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Directions & Compass -->
+    <section id="directions" class="page" role="region" aria-label="Directions and Compass">
+      <article>
+        <h2>Directions & Compass</h2>
+        <p class="muted">Use this page to decide eastbound/westbound rules and pick headings/flight levels.</p>
+
+        <div class="diagram">
+          <div class="compass-svg" aria-hidden="true">
+            <svg viewBox="0 0 200 200" width="200" height="200" xmlns="http://www.w3.org/2000/svg" role="img">
+              <defs>
+                <linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#08323a"/><stop offset="1" stop-color="#052226"/></linearGradient>
+              </defs>
+              <circle cx="100" cy="100" r="96" fill="url(#g)" stroke="rgba(255,255,255,0.03)" />
+              <g transform="translate(100,100)">
+                <g font-family="Arial" font-size="10" text-anchor="middle" fill="#bfecef">
+                  <text y="-84">N</text>
+                  <text x="60" y="-52">NE</text>
+                  <text x="84" y="-4">E</text>
+                  <text x="60" y="52">SE</text>
+                  <text y="84">S</text>
+                  <text x="-60" y="52">SW</text>
+                  <text x="-84" y="-4">W</text>
+                  <text x="-60" y="-52">NW</text>
+                </g>
+                <g stroke="#2a7f8f" stroke-width="1.5" fill="none">
+                  <line x1="0" y1="-90" x2="0" y2="90"/>
+                  <line x1="-90" y1="0" x2="90" y2="0"/>
+                </g>
+                <circle r="6" fill="#0b5a63"/>
+              </g>
+            </svg>
+          </div>
+
+          <div>
+            <div class="card">
+              <strong>8 main directions (degrees)</strong>
+              <table>
+                <tr><th>Direction</th><th>Degrees</th></tr>
+                <tr><td>N</td><td>0° / 360°</td></tr>
+                <tr><td>NE</td><td>45°</td></tr>
+                <tr><td>E</td><td>90°</td></tr>
+                <tr><td>SE</td><td>135°</td></tr>
+                <tr><td>S</td><td>180°</td></tr>
+                <tr><td>SW</td><td>225°</td></tr>
+                <tr><td>W</td><td>270°</td></tr>
+                <tr><td>NW</td><td>315°</td></tr>
+              </table>
+            </div>
+
+            <div class="card">
+              <strong>Eastbound vs Westbound</strong>
+              <p class="muted">Eastbound = heading 0°–179° → use odd flight levels (FL310, FL330 …). Westbound = heading 180°–359° → use even flight levels (FL300, FL320 …).</p>
+              <pre class="code">if (0 <= heading && heading &lt; 180) {
+  direction = "Eastbound";
+  FL = "Odd FL (e.g. FL310, FL330)";
+} else {
+  direction = "Westbound";
+  FL = "Even FL (e.g. FL320, FL340)";
+}</pre>
+            </div>
+
+            <div class="card">
+              <strong>ASCII Compass (quick copy)</strong>
+              <div class="ascii">
+N (0/360)
+     NNE (22.5)
+NW(315) ---+--- NE(45)
+           |
+W(270) ---+--- E(90)
+           |
+SW(225) ---+--- SE(135)
+     S (180)
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Cost Index -->
+    <section id="cost-index" class="page" role="region" aria-label="Cost Index">
+      <article>
+        <h2>Cost Index (CI) — Sim Version</h2>
+        <p class="muted">Simple CI formula tailored for Aerofly sims (keeps things realistic without dispatch complexity).</p>
+
+        <div class="card">
+          <pre class="code"># Cost Index (CI) for Aerofly — Sim-Safe
+CI = Distance_NM / 20
+if CI &lt; 10: CI = 10
+if CI &gt; 80: CI = 80
+
+# Quick ranges:
+Short (100–300 nm): CI = 50–80
+Medium (300–900 nm): CI = 20–50
+Long (900+ nm): CI = 5–20
+Realistic airlines: CI = 20–40</pre>
+        </div>
+      </article>
+    </section>
+
+    <!-- Cruise Altitude -->
+    <section id="cruise-alt" class="page" role="region" aria-label="Cruise Altitude">
+      <article>
+        <h2>Cruise Altitude — Rule of Thumb</h2>
+        <div class="card">
+          <p class="muted">Calculate a simple cruise altitude from distance:</p>
+          <pre class="code">Cruise_Altitude_ft = Distance_NM * 30
+# Round to nearest FL and apply east/west rule:
+# Eastbound (0°–179°): odd FLs (FL310/330/350 ...)
+# Westbound (180°–359°): even FLs (FL300/320/340 ...)</pre>
+
+          <table>
+            <tr><th>Distance (NM)</th><th>Suggested FL</th></tr>
+            <tr><td>~300</td><td>FL200–240</td></tr>
+            <tr><td>~700</td><td>FL320–350</td></tr>
+            <tr><td>~1200</td><td>FL360–390</td></tr>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Fuel -->
+    <section id="fuel" class="page" role="region" aria-label="Fuel Calculation">
+      <article>
+        <h2>Fuel Calculation (Sim)</h2>
+        <div class="card">
+          <p class="muted">Use a simple rate for Aerofly that produces realistic results without complex climb/cruise profiling.</p>
+
+          <pre class="code">Trip_Fuel_kg = Distance_NM * 2.5
+Total_Fuel_kg = Trip_Fuel_kg + 2000
+
+# Component guidelines (sim values)
+Taxi = 300–500 kg
+Takeoff+Climb = 1000 kg
+Cruise = ~2.4–2.7 kg / NM
+Descent = 300–500 kg
+Reserve = 1200 kg
+Extra buffer = 500–1000 kg</pre>
+
+          <p class="muted">Example — 500 NM: Trip ≈ 1250 kg → Total ≈ 3250 kg</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Weights -->
+    <section id="weights" class="page" role="region" aria-label="Weights">
+      <article>
+        <h2>Weights: ZFW, TOW, LW</h2>
+        <div class="card">
+          <pre class="code"># Payload estimate
+Passengers = N * 100 kg
+Cargo = (your value)
+
+ZFW = OEW + Payload
+# OEW (A320 family in sim): ~42,000 kg
+
+TOW = ZFW + Total_Fuel
+LW  = TOW - Trip_Fuel</pre>
+
+          <p class="muted">Use weights to calculate V-speeds and verify runway limits in Aerofly.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- V-speeds -->
+    <section id="v-speeds" class="page" role="region" aria-label="V Speeds">
+      <article>
+        <h2>V-Speeds (Sim Formula)</h2>
+        <div class="card">
+          <pre class="code"># VR calculation (A320 sim formula)
+Gross_Weight_tons = TOW / 1000
+VR = (1.05 * Gross_Weight_tons) + 110
+VR = round_to_nearest_5(VR)
+
+V1 = VR - 5
+V2 = VR + 10</pre>
+          <p class="muted">Example: TOW=64,000 kg → GW=64 → VR≈177 kt → V1=172 kt → V2=187 kt (round to nearest 5).</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Flex -->
+    <section id="flex" class="page" role="region" aria-label="Flex Temp">
+      <article>
+        <h2>Flex Temp — Sim Guidelines</h2>
+        <div class="card">
+          <pre class="code">if Weight_tons &lt; 60 -> FLEX = 60–70 °C
+if 60 ≤ Weight_tons ≤ 68 -> FLEX = 50–60 °C
+if Weight_tons &gt; 68 -> FLEX = 40–50 °C
+
+# Avoid FLEX on:
+# - Short runway
+# - Heavy TOW
+# - High-altitude field
+# - Bad weather or obstacles</pre>
+          <p class="muted">Higher flex = less takeoff thrust (sim). Use conservatively near limits.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Workflow -->
+    <section id="workflow" class="page" role="region" aria-label="Workflow">
+      <article>
+        <h2>Sim Dispatch Workflow</h2>
+        <div class="card">
+          <ol>
+            <li>Find Distance (NM) between airports.</li>
+            <li>Use the Flight Calculator to compute all values automatically.</li>
+            <li>Enter MCDU → INIT A: FROM/TO, FLT NBR, CI, CRZ ALT.</li>
+            <li>F-PLN: load SID / route / STAR / approach.</li>
+            <li>PERF pages: fill TO/CLB/CRZ/DES/APPR values.</li>
+            <li>Brief: review winds, fuel, runway, and plan.</li>
+            <li>Fly, monitor PROG and FUEL PRED pages during flight.</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <!-- Code reference -->
+    <section id="code-ref" class="page" role="region" aria-label="Code Reference">
+      <article>
+        <h2>Code-Style Reference (Full)</h2>
+        <div class="card">
+          <pre class="code">/* A320 FAMILY — SIM DISPATCH REFERENCE */
+/* Cost Index */
+CI = Distance_NM / 20;
+CI = clamp(CI, 10, 80);
+
+/* Cruise altitude */
+Cruise_ft = Distance_NM * 30;
+
+/* Fuel */
+Trip_Fuel_kg = Distance_NM * 2.5;
+Total_Fuel_kg = Trip_Fuel_kg + 2000;
+
+/* Weights */
+Payload = pax*100 + cargo;
+ZFW = OEW + Payload;
+TOW = ZFW + Total_Fuel;
+LW = TOW - Trip_Fuel;
+
+/* V-speeds */
+GW_t = TOW / 1000;
+VR = round5(1.05 * GW_t + 110);
+V1 = VR - 5;
+V2 = VR + 10;
+
+/* Flex */
+if (GW_t &lt; 60) FLEX=60-70;
+else if (GW_t &lt;=68) FLEX=50-60;
+else FLEX=40-50;</pre>
+        </div>
+      </article>
+    </section>
+
+    <!-- Printable -->
+    <section id="print" class="page" role="region" aria-label="Printable">
+      <article>
+        <h2>Printable Dispatch Sheet</h2>
+        <div class="card">
+          <p class="muted">Use the print button or Ctrl/Cmd+P to print this page. This layout prints all content on one document.</p>
+          <pre class="code">Route:
+From: ______  To: ______  Distance (NM): ______
+
+CI: ______  Cruise FL: ______
+
+Total Fuel (kg): ______
+Trip Fuel (kg): ______
+Taxi: ______  Reserve: ______  Extra: ______
+
+Passengers: ______  Payload(kg): ______
+OEW: 42000 kg
+ZFW: ______
+TOW: ______
+LW: ______
+
+VR: ______  V1: ______  V2: ______
+Flex Temp: ______
+
+Notes:
+- Eastbound (0°–179°) → odd FLs
+- Westbound (180°–359°) → even FLs
+</pre>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      <div class="small">Made for Aerofly FS Global — simulation-friendly rules only. Not for real-world operations.</div>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function(){
+  const nav = document.getElementById('nav');
+  const buttons = nav.querySelectorAll('button[data-page]');
+  const pages = document.querySelectorAll('.page');
+  const title = document.getElementById('title');
+
+  function setActive(pageId){
+    buttons.forEach(b=> b.classList.toggle('active', b.getAttribute('data-page')===pageId));
+    pages.forEach(p=> p.classList.toggle('active', p.id===pageId));
+    const label = pageId.replace(/-/g,' ');
+    title.textContent = label.split(' ').map(w=> w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+    window.scrollTo({top:0,behavior:
